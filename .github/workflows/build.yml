@@ -2,6 +2,9 @@ name: Build NOVA ONE APK
 
 on:
   push:
+    paths-ignore:
+      - 'probe/**'
+      - '.github/workflows/probe.yml'
   workflow_dispatch:
 
 permissions:

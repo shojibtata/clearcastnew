@@ -1,0 +1,36 @@
+name: Probe DSE endpoints
+
+on:
+  push:
+    paths:
+      - 'probe/**'
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probe
+        shell: bash
+        run: |
+          UA="Mozilla/5.0 (Linux; Android 15; SM-A576B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36"
+          probe() {
+            echo; echo "=================== $1"
+            curl -sS -m 40 -L -A "$UA" -D /tmp/h.txt -o /tmp/b.bin "$1" 2>&1 | head -5
+            head -n 25 /tmp/h.txt
+            echo "--- body bytes: $(wc -c < /tmp/b.bin)"
+            head -c "${2:-1200}" /tmp/b.bin | tr -d '\r'
+            echo
+          }
+          probe https://www.dsebd.org/robots.txt 800
+          probe https://old.dsebd.org/robots.txt 800
+          probe https://www.dse.com.bd/robots.txt 800
+          probe https://www.dsebd.org/latest_share_price_scroll_l.php 1500
+          probe https://old.dsebd.org/latest_share_price_scroll_l.php 1500
+          probe https://www.dse.com.bd/api/live/prices 1500
+          probe https://www.dse.com.bd/api/live/market 1500
+          echo; echo "=========== row sample from old.dsebd.org"
+          curl -sS -m 40 -L -A "$UA" https://old.dsebd.org/latest_share_price_scroll_l.php -o /tmp/old.html || true
+          grep -o '<tr[^>]*>.\{0,900\}' /tmp/old.html | head -n 3 | tr -d '\r' || true
+          grep -io 'Latest Share Price On.\{0,200\}' /tmp/old.html | head -n 2 || true
