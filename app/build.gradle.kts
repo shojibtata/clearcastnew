@@ -13,8 +13,9 @@ android {
         applicationId = "com.novaone.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        val runNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toIntOrNull() ?: 0
+        versionCode = 100 + runNo
+        versionName = "1.1.$runNo"
         // Optional remote holiday feed: the CI workflow sets NOVA_HOLIDAY_URL
         // (a raw.githubusercontent.com URL containing "{year}"). Empty = bundled data only.
         val holidayUrl = System.getenv("NOVA_HOLIDAY_URL") ?: ""

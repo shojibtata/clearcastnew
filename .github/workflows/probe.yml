@@ -11,53 +11,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Fetch page
+      - name: Probe COD-AB ArcGIS
         shell: bash
         run: |
-          UA="Mozilla/5.0 (Linux; Android 15; SM-A576B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36"
-          curl -sS -m 60 -L -A "$UA" -o page.html https://www.dse.com.bd/markets/latest-share-price
-          curl -sS -m 60 -L -A "$UA" -o company.html https://www.dse.com.bd/company/GP || true
-          ls -la page.html company.html
-      - name: Analyse
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import re, html
-          s = open('page.html', encoding='utf-8', errors='replace').read()
-          print("bytes", len(s))
-          print("=== ROBOTS ===")
-          import subprocess
-          print(subprocess.run(['curl','-sS','-m','30','https://www.dse.com.bd/robots.txt'],capture_output=True,text=True).stdout[:800])
-          print("=== HREFS ===")
-          hs = sorted(set(re.findall(r'href="(/[^"#?]*)"', s)))
-          print(len(hs)); print([h for h in hs if not h.startswith('/company/')][:120])
-          print("=== TICKER RAW (first 3 items) ===")
-          items = re.findall(r'<a[^>]*href="/company/[^"]+"[^>]*>.*?</a>', s, re.S)
-          print("ticker items", len(items))
-          for it in items[:3]: print(it[:700]); print('--')
-          print("=== TEXT around ticker / status ===")
-          text = re.sub(r'<script.*?</script>', ' ', s, flags=re.S)
-          text = html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', text)))
-          print(text[:2500])
-          print("=== NEXT_F payload strings of interest ===")
-          chunks = re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', s, re.S)
-          print("chunks", len(chunks))
-          blob = "\n".join(chunks)
-          for kw in ['live','Live','updated','Updated','session','Session','status','Status','market','Market']:
-              ms = list(re.finditer(kw, blob))
-              print("KW", kw, len(ms))
-              for m in ms[:3]:
-                  print("   ", blob[max(0,m.start()-100):m.start()+200].replace('\n',' '))
-          print("=== SCRIPT SRCS ===")
-          print(re.findall(r'src="(/_next/static/chunks/[^"]+)"', s)[:30])
-          c = open('company.html', encoding='utf-8', errors='replace').read()
-          print("COMPANY bytes", len(c))
-          ct = html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', re.sub(r'<script.*?</script>', ' ', c, flags=re.S))))
-          print("COMPANY text:", ct[:3500])
-          PY
+          set +e
+          B="https://codgis.itos.uga.edu/arcgis/rest/services/COD_External/BGD_pcode/FeatureServer"
+          echo "== service"; curl -sS -m 60 -L "$B?f=json" | head -c 1500; echo
+          for L in 3 4; do
+            echo "== layer $L info"; curl -sS -m 60 -L "$B/$L?f=json" | python3 -c "import sys,json
+try:
+  d=json.load(sys.stdin); print(d.get('name'), [f['name'] for f in d.get('fields',[])][:40], d.get('maxRecordCount'))
+except Exception as e: print('ERR',e)"
+          done
+          echo "== sample upazila (Sylhet Sadar area) geojson"
+          curl -sS -m 90 -L -G "$B/3/query" --data-urlencode "where=1=1" --data-urlencode "outFields=*" --data-urlencode "outSR=4326" --data-urlencode "maxAllowableOffset=0.002" --data-urlencode "resultRecordCount=3" --data-urlencode "f=geojson" -o up.json; ls -la up.json; head -c 700 up.json; echo
+          echo "== count adm3/adm4"
+          curl -sS -m 60 -L -G "$B/3/query" --data-urlencode "where=1=1" --data-urlencode "returnCountOnly=true" --data-urlencode "f=json"; echo
+          curl -sS -m 60 -L -G "$B/4/query" --data-urlencode "where=1=1" --data-urlencode "returnCountOnly=true" --data-urlencode "f=json"; echo
+          echo "== HDX search"
+          curl -sS -m 60 -L "https://data.humdata.org/api/3/action/package_show?id=cod-ab-bgd" | head -c 800; echo
       - uses: actions/upload-artifact@v4
         with:
           name: dse-page
-          path: |
-            page.html
-            company.html
+          path: up.json
+          if-no-files-found: ignore
