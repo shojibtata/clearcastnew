@@ -1,0 +1,95 @@
+name: Build NOVA ONE APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack source ZIP if the project was uploaded as a ZIP
+        shell: bash
+        run: |
+          if [ ! -f settings.gradle.kts ]; then
+            Z=$(ls nova-one-source*.zip 2>/dev/null | head -n1 || true)
+            if [ -z "$Z" ]; then echo "::error::No project files and no nova-one-source.zip in the repository root."; exit 1; fi
+            unzip -q -o "$Z"
+            if [ ! -f settings.gradle.kts ]; then
+              S=$(find . -maxdepth 3 -name settings.gradle.kts | head -n1)
+              [ -n "$S" ] && cp -a "$(dirname "$S")"/. .
+            fi
+            echo "UNPACKED=1" >> "$GITHUB_ENV"
+          fi
+          test -f settings.gradle.kts || { echo "::error::settings.gradle.kts not found"; exit 1; }
+          ls -la
+
+      - name: Restore signing key from cache (the key is never stored in the repository)
+        uses: actions/cache@v4
+        with:
+          path: keystore/nova-one.jks
+          key: nova-one-keystore-v1
+
+      - name: Create signing key if none exists yet
+        shell: bash
+        run: |
+          mkdir -p keystore
+          if [ ! -f keystore/nova-one.jks ]; then
+            keytool -genkeypair -keystore keystore/nova-one.jks -alias novaone -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass novaone2026 -keypass novaone2026 -dname "CN=NOVA ONE, O=Personal, C=BD"
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build release APK
+        shell: bash
+        env:
+          HOLIDAY_RAW: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/app/src/main/assets/holidays/{year}.json
+        run: |
+          if [ "${UNPACKED:-0}" = "1" ]; then export NOVA_HOLIDAY_URL=""; else export NOVA_HOLIDAY_URL="$HOLIDAY_RAW"; fi
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleRelease 2>&1 | tee build.log
+
+      - name: Collect APK
+        shell: bash
+        run: |
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -n1)
+          test -n "$APK" || { echo "::error::APK not produced"; exit 1; }
+          cp "$APK" NOVA-ONE-v1.0.apk
+          ls -la NOVA-ONE-v1.0.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-ONE-apk
+          path: NOVA-ONE-v1.0.apk
+
+      - name: Publish release with the APK (easy phone download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-build${{ github.run_number }}
+          name: NOVA ONE v1.0 (build ${{ github.run_number }})
+          files: NOVA-ONE-v1.0.apk
+          body: "Download NOVA-ONE-v1.0.apk below and open it on your phone to install."
+          prerelease: true
+          make_latest: false
+
+      - name: Keep the build log if something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nova_window_bg">#FFF1EEFF</color>
+    <color name="nova_splash_bg">#FF0E0A2A</color>
+
+    <style name="Theme.NovaOne" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/nova_window_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.NovaOne.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/nova_splash_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.NovaOne</item>
+    </style>
+</resources>

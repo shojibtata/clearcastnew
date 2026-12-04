@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nova_window_bg">#FF0B0A24</color>
+
+    <style name="Theme.NovaOne" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/nova_window_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

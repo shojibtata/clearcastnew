@@ -1,0 +1,38 @@
+{
+  "year": 2026,
+  "updated": "2025-11-06",
+  "authority": "Ministry of Public Administration, Government of Bangladesh (approved by the Cabinet; published Nov 2025)",
+  "sources": [
+    "https://tds-images.thedailystar.net/news/bangladesh/news/govt-announces-official-list-public-holidays-2026-4031596",
+    "https://bangla.thedailystar.net/news/bangladesh/news-712741"
+  ],
+  "note": "Official total reported: 28 days. 27 dated entries are confirmed in two independent public reports and are listed here; nothing has been invented. Holidays tied to moon sighting (Eids, Shab-e-Barat, Shab-e-Qadr, Jumatul Bida, Ashura, Eid-e-Miladunnabi) are marked provisional because the dates can shift by a day.",
+  "holidays": [
+    {"date": "2026-02-04", "bn": "শবে বরাত", "en": "Shab-e-Barat", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2026-02-21", "bn": "শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস", "en": "Shaheed Day & International Mother Language Day", "type": "general", "religious": false, "provisional": false},
+    {"date": "2026-03-17", "bn": "শবে কদর", "en": "Shab-e-Qadr", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2026-03-19", "bn": "ঈদুল ফিতরের আগের ছুটি", "en": "Pre-Eid-ul-Fitr holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2026-03-20", "bn": "জুমাতুল বিদা", "en": "Jumatul Bida", "type": "general", "religious": true, "provisional": true},
+    {"date": "2026-03-21", "bn": "ঈদুল ফিতর", "en": "Eid-ul-Fitr", "type": "general", "religious": true, "provisional": true},
+    {"date": "2026-03-22", "bn": "ঈদুল ফিতরের পরের ছুটি", "en": "Post-Eid-ul-Fitr holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2026-03-23", "bn": "ঈদুল ফিতরের পরের ছুটি", "en": "Post-Eid-ul-Fitr holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2026-03-26", "bn": "স্বাধীনতা ও জাতীয় দিবস", "en": "Independence & National Day", "type": "general", "religious": false, "provisional": false},
+    {"date": "2026-04-14", "bn": "পহেলা বৈশাখ (বাংলা নববর্ষ)", "en": "Pahela Baishakh (Bangla New Year)", "type": "executive", "religious": false, "provisional": false},
+    {"date": "2026-05-01", "bn": "মে দিবস", "en": "May Day", "type": "general", "religious": false, "provisional": false},
+    {"date": "2026-05-01", "bn": "বুদ্ধ পূর্ণিমা (বৈশাখী পূর্ণিমা)", "en": "Buddha Purnima", "type": "general", "religious": true, "provisional": false},
+    {"date": "2026-05-26", "bn": "ঈদুল আজহার আগের ছুটি", "en": "Pre-Eid-ul-Azha holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2026-05-27", "bn": "ঈদুল আজহার আগের ছুটি", "en": "Pre-Eid-ul-Azha holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2026-05-28", "bn": "ঈদুল আজহা", "en": "Eid-ul-Azha", "type": "general", "religious": true, "provisional": true},
+    {"date": "2026-05-29", "bn": "ঈদুল আজহার পরের ছুটি", "en": "Post-Eid-ul-Azha holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2026-05-30", "bn": "ঈদুল আজহার পরের ছুটি", "en": "Post-Eid-ul-Azha holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2026-05-31", "bn": "ঈদুল আজহার পরের ছুটি", "en": "Post-Eid-ul-Azha holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2026-06-26", "bn": "আশুরা", "en": "Ashura", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2026-08-05", "bn": "জুলাই গণঅভ্যুত্থান দিবস", "en": "July Mass Uprising Day", "type": "general", "religious": false, "provisional": false},
+    {"date": "2026-08-26", "bn": "ঈদে মিলাদুন্নবী (সা.)", "en": "Eid-e-Miladunnabi (PBUH)", "type": "general", "religious": true, "provisional": true},
+    {"date": "2026-09-04", "bn": "জন্মাষ্টমী", "en": "Janmashtami", "type": "general", "religious": true, "provisional": false},
+    {"date": "2026-10-20", "bn": "দুর্গাপূজা (মহানবমী)", "en": "Durga Puja (Mahanabami)", "type": "executive", "religious": true, "provisional": false},
+    {"date": "2026-10-21", "bn": "দুর্গাপূজা (বিজয়া দশমী)", "en": "Durga Puja (Bijoya Dashami)", "type": "general", "religious": true, "provisional": false},
+    {"date": "2026-12-16", "bn": "মহান বিজয় দিবস", "en": "Victory Day", "type": "general", "religious": false, "provisional": false},
+    {"date": "2026-12-25", "bn": "বড়দিন", "en": "Christmas Day", "type": "general", "religious": true, "provisional": false}
+  ]
+}

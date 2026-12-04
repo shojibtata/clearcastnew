@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NOVA ONE</string>
+    <string name="widget_small_desc">Weather and today\'s date with the Bengali weekday</string>
+    <string name="widget_wide_desc">Weather, next hours and today\'s date with the Bengali weekday</string>
+    <string name="widget_small_label">NOVA ONE Weather · Small</string>
+    <string name="widget_wide_label">NOVA ONE Weather · Wide</string>
+</resources>

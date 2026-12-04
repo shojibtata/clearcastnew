@@ -1,0 +1,41 @@
+{
+  "year": 2027,
+  "updated": "2026-11-05",
+  "authority": "Ministry of Public Administration, Government of Bangladesh (gazette of 5 Nov 2026, after Cabinet approval on 2 Nov 2026)",
+  "sources": [
+    "https://en.prothomalo.com/bangladesh/dv8n7bn17x",
+    "https://www.dhakatimes24.com/2026/11/05/416551"
+  ],
+  "note": "29 dated holidays (15 general + 14 executive order), matching two independent reports. Eid dates are subject to moon sighting; holidays tied to moon sighting are marked provisional. Chaitra Sankranti (13 Apr) applies to the three Hill Districts only.",
+  "holidays": [
+    {"date": "2027-01-24", "bn": "শবে বরাত", "en": "Shab-e-Barat", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2027-02-21", "bn": "শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস", "en": "Shaheed Day & International Mother Language Day", "type": "general", "religious": false, "provisional": false},
+    {"date": "2027-03-05", "bn": "জুমাতুল বিদা", "en": "Jumatul Bida", "type": "general", "religious": true, "provisional": true},
+    {"date": "2027-03-07", "bn": "শবে কদর", "en": "Shab-e-Qadr", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2027-03-08", "bn": "ঈদুল ফিতরের আগের ছুটি", "en": "Pre-Eid-ul-Fitr holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2027-03-09", "bn": "ঈদুল ফিতরের আগের ছুটি", "en": "Pre-Eid-ul-Fitr holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2027-03-10", "bn": "ঈদুল ফিতর", "en": "Eid-ul-Fitr", "type": "general", "religious": true, "provisional": true},
+    {"date": "2027-03-11", "bn": "ঈদুল ফিতরের পরের ছুটি", "en": "Post-Eid-ul-Fitr holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2027-03-12", "bn": "ঈদুল ফিতরের পরের ছুটি", "en": "Post-Eid-ul-Fitr holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2027-03-26", "bn": "স্বাধীনতা ও জাতীয় দিবস", "en": "Independence & National Day", "type": "general", "religious": false, "provisional": false},
+    {"date": "2027-04-13", "bn": "চৈত্র সংক্রান্তি (শুধু পার্বত্য জেলা)", "en": "Chaitra Sankranti (Hill Districts only)", "type": "general", "religious": false, "provisional": false, "region": "CHT"},
+    {"date": "2027-04-14", "bn": "পহেলা বৈশাখ (বাংলা নববর্ষ)", "en": "Pahela Baishakh (Bangla New Year)", "type": "executive", "religious": false, "provisional": false},
+    {"date": "2027-05-01", "bn": "মে দিবস", "en": "May Day", "type": "general", "religious": false, "provisional": false},
+    {"date": "2027-05-15", "bn": "ঈদুল আজহার আগের ছুটি", "en": "Pre-Eid-ul-Azha holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2027-05-16", "bn": "ঈদুল আজহার আগের ছুটি", "en": "Pre-Eid-ul-Azha holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2027-05-17", "bn": "ঈদুল আজহা", "en": "Eid-ul-Azha", "type": "general", "religious": true, "provisional": true},
+    {"date": "2027-05-18", "bn": "ঈদুল আজহার পরের ছুটি", "en": "Post-Eid-ul-Azha holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2027-05-19", "bn": "ঈদুল আজহার পরের ছুটি", "en": "Post-Eid-ul-Azha holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2027-05-20", "bn": "ঈদুল আজহার পরের ছুটি", "en": "Post-Eid-ul-Azha holiday", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2027-05-20", "bn": "বুদ্ধ পূর্ণিমা (বৈশাখী পূর্ণিমা)", "en": "Buddha Purnima", "type": "general", "religious": true, "provisional": false},
+    {"date": "2027-06-16", "bn": "আশুরা", "en": "Ashura", "type": "executive", "religious": true, "provisional": true},
+    {"date": "2027-08-05", "bn": "জুলাই গণঅভ্যুত্থান দিবস", "en": "July Mass Uprising Day", "type": "general", "religious": false, "provisional": false},
+    {"date": "2027-08-15", "bn": "ঈদে মিলাদুন্নবী (সা.)", "en": "Eid-e-Miladunnabi (PBUH)", "type": "general", "religious": true, "provisional": true},
+    {"date": "2027-08-25", "bn": "জন্মাষ্টমী", "en": "Janmashtami", "type": "general", "religious": true, "provisional": false},
+    {"date": "2027-10-09", "bn": "দুর্গাপূজা (মহানবমী)", "en": "Durga Puja (Mahanabami)", "type": "executive", "religious": true, "provisional": false},
+    {"date": "2027-10-10", "bn": "দুর্গাপূজা (বিজয়া দশমী)", "en": "Durga Puja (Bijoya Dashami)", "type": "general", "religious": true, "provisional": false},
+    {"date": "2027-11-07", "bn": "জাতীয় বিপ্লব ও সংহতি দিবস", "en": "National Revolution & Solidarity Day", "type": "general", "religious": false, "provisional": false},
+    {"date": "2027-12-16", "bn": "মহান বিজয় দিবস", "en": "Victory Day", "type": "general", "religious": false, "provisional": false},
+    {"date": "2027-12-25", "bn": "বড়দিন", "en": "Christmas Day", "type": "general", "religious": true, "provisional": false}
+  ]
+}
