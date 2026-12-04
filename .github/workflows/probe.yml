@@ -11,22 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Probe COD-AB ArcGIS
+      - name: Probe HDX resources
         shell: bash
         run: |
           set +e
-          B="https://codgis.itos.uga.edu/arcgis/rest/services/COD_External/BGD_pcode/FeatureServer"
-          echo "== service"; curl -sS -m 60 -L "$B?f=json" | head -c 1500; echo
-          for L in 3 4; do
-            echo "== layer $L info"; curl -sS -m 60 -L "$B/$L?f=json" | python3 -c "import sys,json;d=json.load(sys.stdin);print(d.get('name'),[f['name'] for f in d.get('fields',[])][:40],d.get('maxRecordCount'))" || true
+          for ID in cod-ab-bgd administrative-boundaries-of-bangladesh-as-of-2015; do
+            echo "== $ID"
+            curl -sS -m 60 -L "https://data.humdata.org/api/3/action/package_show?id=$ID" -o pkg.json
+            python3 -c "import json;d=json.load(open('pkg.json'))['result'];[print(r.get('format'),r.get('size'),r.get('name'),r.get('url')) for r in d['resources']]" || head -c 300 pkg.json
           done
-          echo "== sample upazila (Sylhet Sadar area) geojson"
-          curl -sS -m 90 -L -G "$B/3/query" --data-urlencode "where=1=1" --data-urlencode "outFields=*" --data-urlencode "outSR=4326" --data-urlencode "maxAllowableOffset=0.002" --data-urlencode "resultRecordCount=3" --data-urlencode "f=geojson" -o up.json; ls -la up.json; head -c 700 up.json; echo
-          echo "== count adm3/adm4"
-          curl -sS -m 60 -L -G "$B/3/query" --data-urlencode "where=1=1" --data-urlencode "returnCountOnly=true" --data-urlencode "f=json"; echo
-          curl -sS -m 60 -L -G "$B/4/query" --data-urlencode "where=1=1" --data-urlencode "returnCountOnly=true" --data-urlencode "f=json"; echo
-          echo "== HDX search"
-          curl -sS -m 60 -L "https://data.humdata.org/api/3/action/package_show?id=cod-ab-bgd" | head -c 800; echo
       - uses: actions/upload-artifact@v4
         with:
           name: dse-page
