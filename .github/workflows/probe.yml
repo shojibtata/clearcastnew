@@ -11,31 +11,50 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Probe
+      - name: Fetch page
         shell: bash
         run: |
-          set +e
           UA="Mozilla/5.0 (Linux; Android 15; SM-A576B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36"
-          probe() {
-            echo; echo "=================== $1"
-            curl -sS -m 40 -L -A "$UA" -D /tmp/h.txt -o /tmp/b.bin "$1" 2>&1 | head -5
-            grep -iE "^(HTTP|location|content-type|content-length|content-encoding)" /tmp/h.txt
-            echo "--- body bytes: $(wc -c < /tmp/b.bin)"
-            head -c "${2:-600}" /tmp/b.bin | tr -d '\r'
-            echo
-            cp /tmp/b.bin "/tmp/$3.html"
-          }
-          probe https://www.dse.com.bd/latest_share_price_scroll_l.php 300 scroll
-          echo "----- table rows (first 4)"
-          tr -d '\r' < /tmp/scroll.html | tr '\n' ' ' | grep -o '<tr[^>]*>.\{0,700\}' | head -n 4
-          echo "----- stamp / status text"
-          tr -d '\r' < /tmp/scroll.html | tr '\n' ' ' | grep -io '.\{0,80\}Latest Share Price On.\{0,200\}' | head -n 3
-          tr -d '\r' < /tmp/scroll.html | tr '\n' ' ' | grep -io '.\{0,80\}Market Status.\{0,200\}' | head -n 3
-          echo "----- row counts"
-          grep -c '<tr' /tmp/scroll.html
-          probe https://www.dse.com.bd/markets/latest-share-price 400 modern
-          echo "----- modern page sample around first code"
-          tr -d '\r' < /tmp/modern.html | tr '\n' ' ' | grep -o '.\{0,300\}ACI.\{0,500\}' | head -n 2
-          probe "https://www.dse.com.bd/displayCompany.php?name=GP" 300 company
-          tr -d '\r' < /tmp/company.html | tr '\n' ' ' | grep -io '.\{0,60\}Company Name.\{0,200\}' | head -n 2
-          probe https://www.dse.com.bd/latest_share_price_alpha.php 300 alpha
+          curl -sS -m 60 -L -A "$UA" -o page.html https://www.dse.com.bd/markets/latest-share-price
+          curl -sS -m 60 -L -A "$UA" -o company.html https://www.dse.com.bd/company/GP || true
+          ls -la page.html company.html
+      - name: Analyse
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re, html
+          s = open('page.html', encoding='utf-8', errors='replace').read()
+          print("bytes", len(s))
+          tables = re.findall(r'<table.*?</table>', s, re.S)
+          print("tables", len(tables))
+          for ti, t in enumerate(tables[:3]):
+              heads = [re.sub(r'<[^>]+>', '', h).strip() for h in re.findall(r'<th[^>]*>(.*?)</th>', t, re.S)]
+              print("TABLE", ti, "headers:", heads)
+              rows = re.findall(r'<tr[^>]*>(.*?)</tr>', t, re.S)
+              print(" rows:", len(rows))
+              for r in rows[1:4]:
+                  cells = [re.sub(r'<!--.*?-->', '', re.sub(r'<[^>]+>', ' ', c)).strip() for c in re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)]
+                  print("  ", cells)
+              if rows:
+                  print(" RAW row 2:", rows[2][:1500] if len(rows) > 2 else rows[-1][:1500])
+          text = re.sub(r'<script.*?</script>', ' ', s, flags=re.S)
+          text = html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', text)))
+          for kw in ['Last Update', 'Last updated', 'As of', 'Market Status', 'Market is', 'Closed', 'Open', 'Session', 'Trading Date', 'Data as']:
+              for m in list(re.finditer(kw, text))[:2]:
+                  print("TEXT[%s]:" % kw, text[max(0, m.start()-80):m.start()+160])
+          for key in ['"ltp"', '"LTP"', '"ycp"', '"closePrice"', '"lastTradePrice"', '"tradingCode"', '"symbol"', '"sessionDate"']:
+              ms = list(re.finditer(re.escape(key), s))
+              print("KEY", key, len(ms))
+              if ms:
+                  m = ms[0]
+                  print("  ctx:", s[max(0, m.start()-250):m.start()+450].replace('\n', ' '))
+          c = open('company.html', encoding='utf-8', errors='replace').read()
+          ct = html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', re.sub(r'<script.*?</script>', ' ', c, flags=re.S))))
+          print("COMPANY text:", ct[:900])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dse-page
+          path: |
+            page.html
+            company.html
