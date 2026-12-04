@@ -33,16 +33,42 @@ fun VillageSceneView(st: SceneState, modifier: androidx.compose.ui.Modifier = an
 ```
 `ui/screens/WeatherBackground.kt` keeps `@Composable fun WeatherBackground(info: BackdropInfo, anim: String, modifier: Modifier = Modifier)` (called by NovaRoot) and just delegates to `VillageSceneView`.
 
+## Added scene API (agent A also provides; integrator + others consume)
+```kotlin
+// ui/scene/SceneTone.kt
+object SceneTone { val brightness: kotlinx.coroutines.flow.MutableStateFlow<Float> }  // 0 = dark scene .. 1 = bright scene; updated continuously by WeatherBackground (day clear ~0.9, storm/night ~0.1, gallery photo = sampled luminance)
+```
+SceneState also gets `tiltX: Float = 0f, tiltY: Float = 0f` (-1..1, device-tilt parallax; VillageSceneView reads the accelerometer/rotation sensor itself, smoothed, and unregisters when not shown). Layers shift by depth (far hills barely, near trees most) = "live depth effect".
+
+## Shared helpers the integrator adds to ui/Components.kt (use them; they exist by build time)
+* `@Composable fun VoiceMic(onResult: (String) -> Unit)` — small mic IconButton that opens the system speech recogniser (language follows app language) and returns the spoken text.
+* `NovaField(...)` gets a built-in mic automatically (new optional param `voice: Boolean = true`; existing parameters unchanged). Use `NovaField` for every text input so voice input works everywhere; for a raw `OutlinedTextField` add `trailingIcon = { VoiceMic { spoken -> value = spoken } }`. Numeric/date/mobile-number fields should pass `voice = false` unless speech makes sense (names, descriptions, search: yes).
+
 ## Ownership (only touch your own files)
-* **A — scene**: `ui/scene/*` (new), `ui/screens/WeatherBackground.kt`, plus ONE small insertion in `ui/screens/Weather.kt` (a "Preview scene" chip row, see brief).
-* **B — Nitol Motors**: `ui/nitol/*` (new), `core/BdGeo.kt`, `core/Xlsx.kt` (new), `data/Db.kt` (add entities/DAO + migration 1→2 ONLY; keep all existing code intact), assets if needed. Seed data for Tata segments/models = the user's own table, already saved at `app/src/main/assets/nitol/tata_models.tsv` (lines `SEGMENT<TAB>MODEL`, '#' lines are comments, segment order must be kept: CONSTRUCK, MCV TRUCK, BUS, LCV TRUCK, ICV TRUCK, PICKUP, SCV). Seed it into the DB on first run (idempotent) and let the user add/rename/delete segments and models in-app. Entry point `@Composable fun NitolHubScreen(nav: NavController)` in package `com.novaone.app.ui.nitol` (route will be `nitol`, bottom tab next to Home — integrator wires it).
-* **C — Ramadan/adhan/sounds**: `notify/*`, `ui/screens/Islamic.kt`, `ui/screens/Settings.kt`, `data/Prefs.kt`, `core/PrayerTimes.kt`, new `notify/AdhanService.kt`.
+* **A — scene & backgrounds**: `ui/scene/*` (new), `ui/screens/WeatherBackground.kt`, plus small insertions in `ui/screens/Weather.kt`: (1) a "Preview scene" chip row (Clear day / Cloudy / Rain / Storm / Snow / Fog / Night / Windy) that overrides the live scene until cleared, (2) a "Background" button opening a dialog: Live village scene (default) · built-in themes (procedurally drawn on Canvas, no image files: e.g. Village, Mountain lake, Desert dunes, Aurora night, Tropical beach, Sunset city skyline, Snowy pines, Bamboo forest — all weather-reactive) · "Pick from gallery" (ActivityResultContracts.PickVisualMedia or GetContent; copy the picked image into `filesDir/bg/custom.jpg` downscaled to max 2400px; weather effects (rain/snow/lightning/clouds/sun glow) drawn OVER the photo) · Reset. Persist the choice with your own DataStore keys via `context.app.prefs` (`put/stringOrNull/...` — read Prefs.kt). `WeatherBackground` reads that choice itself.
+* **B1 — Nitol core**: `ui/nitol/NitolHub.kt`, `NitolDelivery.kt`, `NitolBrokers.kt`, `NitolCompetition.kt`, `NitolSettings.kt`, `NitolStore.kt`, `core/BdGeo.kt` (+ asset JSON), `core/Xlsx.kt`, `data/Db.kt` (add entities/DAO + migration 1→2 ONLY; never destroy data; version 2; keep every existing line working).
+* **B2 — Nitol catalog & comparison**: `ui/nitol/NitolCatalog.kt`, `NitolCompare.kt`, `NitolPdf.kt`, `NitolImages.kt`. Metadata in JSON files under `filesDir/nitol/` (NOT in Room, to avoid Db.kt conflicts).
+* **B3 — Nitol area information** (spawned later): `ui/nitol/NitolArea*.kt`, `core/GeoRender*.kt`, assets for geo data.
+* **C — Ramadan/adhan/sounds + Islamic layout**: `notify/*`, `ui/screens/Islamic.kt`, `ui/screens/Settings.kt`, `data/Prefs.kt`, `core/PrayerTimes.kt`, new `notify/AdhanService.kt`.
 * **D — widgets + world clock**: `widget/*`, `res/layout/widget_*.xml`, `res/xml/widget_*.xml`, `res/drawable/widget_*`, `ui/screens/WorldClock.kt`.
 * **E — assistants bridge**: `assistant/*` (new), `ui/screens/Assistants.kt` (new, entry `AssistantsScreen(nav)`, route `assistants`), `MainActivity.kt`, `res/xml/shortcuts.xml` (new).
-* **Integrator (me)**: DSE price fix (`data/Repos.kt` DseRepo, `core/Parsers.kt`), Theme/Components/NovaRoot/Features, manifest, gradle, CI, `ui/screens/Finance*.kt`, `HomeCards.kt`.
+* **F — backup, daily sync, security**: `backup/*` (new), `security/*` (new), `ui/screens/Backup.kt` (entry `BackupScreen(nav)`, route `backup`), `ui/screens/Security.kt` (entry `SecurityScreen(nav)`, route `security`).
+* **Integrator (me)**: DSE fix (`data/Repos.kt` DseRepo, `core/Parsers.kt`), Theme/Components/NovaRoot/Features, Home tech-news card, manifest, gradle, CI, `ui/screens/Finance*.kt`, `HomeCards.kt`, `Home.kt`, `Tools.kt`.
+
+## Nitol routes (integrator wires these in NovaRoot; bottom tab `nitol` sits next to Home)
+`nitol` → `NitolHubScreen(nav)` (B1) with SIX big 3D buttons: Tata Vehicle Delivery Customers Data (`nitol/delivery` → `NitolDeliveryScreen`, B1), Brokers Data (`nitol/brokers` → `NitolBrokersScreen`, B1), Competition Customers Data (`nitol/competition` → `NitolCompetitionScreen`, B1), Area Information (`nitol/area` → `NitolAreaScreen`, B3), Product Catalog (`nitol/catalog` → `NitolCatalogScreen`, B2), Competition Product Comparison (`nitol/compare` → `NitolCompareScreen`, B2); gear → `nitol/settings` → `NitolSettingsScreen` (B1: manage segments/models; links to `nitol/catalog/manage` → `NitolCatalogManageScreen` (B2) for uploading model photos/catalog images). All composables are `fun X(nav: NavController)` in package `com.novaone.app.ui.nitol`.
+Shared API written by B1 in `NitolStore.kt`, used by B2/B3:
+```kotlin
+data class TataModel(val segment: String, val model: String) { val key: String get() = "$segment|$model" }
+object NitolStore {
+    suspend fun segments(ctx: android.content.Context): List<String>                       // seeded from assets/nitol/tata_models.tsv, order kept, + user additions
+    suspend fun models(ctx: android.content.Context, segment: String? = null): List<TataModel>
+}
+```
+Assets already in the repo: `assets/nitol/tata_models.tsv` (the user's segment/model table; '#' lines are comments; order: CONSTRUCK, MCV TRUCK, BUS, LCV TRUCK, ICV TRUCK, PICKUP, SCV) and `assets/nitol/visiting_card.jpg` (the user's visiting card, 2576×1378 — B2 stamps it at the bottom of every Tata catalog PDF page). The user is Md. Hashibur Rahman (Shajib), Assistant Manager (Sales & Marketing), Nitol Motors Ltd.
 
 ## Manifest entries the integrator pre-adds (use exactly these names)
-Permissions: FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK, WAKE_LOCK. Service `.notify.AdhanService` (exported=false, foregroundServiceType=mediaPlayback). MainActivity gets intent-filters: VIEW scheme `novaone` (any host), SEND `text/plain`, PROCESS_TEXT `text/plain`, and `<meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>`. If you need any other manifest entry, list the exact XML in your report.
+Permissions: FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK, WAKE_LOCK. Service `.notify.AdhanService` (exported=false, foregroundServiceType=mediaPlayback). MainActivity gets intent-filters: VIEW scheme `novaone` (any host), SEND `text/plain`, PROCESS_TEXT `text/plain`, and `<meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>`. Orientation becomes auto-rotate (landscape shows a left navigation rail + content on the right; the integrator does that in NovaRoot — your screens must simply work in both orientations: scrollable content, no fixed heights that break in landscape). If you need any other manifest entry, list the exact XML in your report.
 
 ## Final report (≤ 250 words)
 1) files written/changed + entry points, 2) what the integrator must wire/add, 3) permissions/manifest XML needed, 4) honest limitations, 5) APIs you were unsure about (so CI errors can be fixed fast).
