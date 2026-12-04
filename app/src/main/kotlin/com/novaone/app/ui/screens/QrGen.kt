@@ -29,7 +29,7 @@ import java.io.File
 private val GEN_TYPES = listOf("text", "url", "wifi", "phone", "sms", "email", "contact", "barcode")
 private val GEN_BARS = listOf("CODE_128", "EAN_13", "EAN_8", "UPC_A", "CODE_39", "ITF")
 
-private fun genEsc(s: String): String = s.replace("\\", "\\\\").replace(";", "\;").replace(",", "\\,").replace(":", "\\:").replace("\"", "\\\"")
+private fun genEsc(s: String): String = s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace(":", "\\:").replace("\"", "\\\"")
 
 private fun genBitmap(text: String, format: BarcodeFormat, w: Int, h: Int): Bitmap {
     val hints = HashMap<EncodeHintType, Any>()
