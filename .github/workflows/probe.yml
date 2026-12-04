@@ -14,23 +14,28 @@ jobs:
       - name: Probe
         shell: bash
         run: |
+          set +e
           UA="Mozilla/5.0 (Linux; Android 15; SM-A576B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36"
           probe() {
             echo; echo "=================== $1"
             curl -sS -m 40 -L -A "$UA" -D /tmp/h.txt -o /tmp/b.bin "$1" 2>&1 | head -5
-            head -n 25 /tmp/h.txt
+            grep -iE "^(HTTP|location|content-type|content-length|content-encoding)" /tmp/h.txt
             echo "--- body bytes: $(wc -c < /tmp/b.bin)"
-            head -c "${2:-1200}" /tmp/b.bin | tr -d '\r'
+            head -c "${2:-600}" /tmp/b.bin | tr -d '\r'
             echo
+            cp /tmp/b.bin "/tmp/$3.html"
           }
-          probe https://www.dsebd.org/robots.txt 800
-          probe https://old.dsebd.org/robots.txt 800
-          probe https://www.dse.com.bd/robots.txt 800
-          probe https://www.dsebd.org/latest_share_price_scroll_l.php 1500
-          probe https://old.dsebd.org/latest_share_price_scroll_l.php 1500
-          probe https://www.dse.com.bd/api/live/prices 1500
-          probe https://www.dse.com.bd/api/live/market 1500
-          echo; echo "=========== row sample from old.dsebd.org"
-          curl -sS -m 40 -L -A "$UA" https://old.dsebd.org/latest_share_price_scroll_l.php -o /tmp/old.html || true
-          grep -o '<tr[^>]*>.\{0,900\}' /tmp/old.html | head -n 3 | tr -d '\r' || true
-          grep -io 'Latest Share Price On.\{0,200\}' /tmp/old.html | head -n 2 || true
+          probe https://www.dse.com.bd/latest_share_price_scroll_l.php 300 scroll
+          echo "----- table rows (first 4)"
+          tr -d '\r' < /tmp/scroll.html | tr '\n' ' ' | grep -o '<tr[^>]*>.\{0,700\}' | head -n 4
+          echo "----- stamp / status text"
+          tr -d '\r' < /tmp/scroll.html | tr '\n' ' ' | grep -io '.\{0,80\}Latest Share Price On.\{0,200\}' | head -n 3
+          tr -d '\r' < /tmp/scroll.html | tr '\n' ' ' | grep -io '.\{0,80\}Market Status.\{0,200\}' | head -n 3
+          echo "----- row counts"
+          grep -c '<tr' /tmp/scroll.html
+          probe https://www.dse.com.bd/markets/latest-share-price 400 modern
+          echo "----- modern page sample around first code"
+          tr -d '\r' < /tmp/modern.html | tr '\n' ' ' | grep -o '.\{0,300\}ACI.\{0,500\}' | head -n 2
+          probe "https://www.dse.com.bd/displayCompany.php?name=GP" 300 company
+          tr -d '\r' < /tmp/company.html | tr '\n' ' ' | grep -io '.\{0,60\}Company Name.\{0,200\}' | head -n 2
+          probe https://www.dse.com.bd/latest_share_price_alpha.php 300 alpha
